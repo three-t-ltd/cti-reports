@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>株式会社CTI 2026年11月度 活動報告サマリー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1a365d; --blue:#2b6cb0; --blue2:#3182ce; --sky:#ebf4ff;
+    --ink:#1a202c; --gray:#4a5568; --line:#e2e8f0; --bg:#f7fafc;
+    --green:#2f855a; --green-bg:#f0fff4; --orange:#c05621; --orange-bg:#fffaf0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Noto Sans JP',sans-serif;color:var(--ink);background:var(--bg);line-height:1.8;-webkit-font-smoothing:antialiased;}
+
+  /* ===== 認証画面 ===== */
+  #auth-screen{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--navy),var(--blue) 60%,var(--blue2));padding:20px;}
+  .auth-card{background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.25);padding:48px 36px;max-width:380px;width:100%;text-align:center;}
+  .auth-lock{width:64px;height:64px;border-radius:50%;background:var(--sky);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:30px;}
+  .auth-card h2{font-size:1.25rem;color:var(--navy);margin-bottom:8px;}
+  .auth-card p{font-size:.9rem;color:var(--gray);margin-bottom:24px;}
+  #password-input{width:100%;padding:14px 16px;font-size:1rem;border:2px solid var(--line);border-radius:10px;margin-bottom:14px;font-family:inherit;}
+  #password-input:focus{outline:none;border-color:var(--blue2);}
+  .auth-btn{width:100%;padding:14px;font-size:1rem;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--blue),var(--blue2));border:none;border-radius:10px;cursor:pointer;transition:opacity .2s;font-family:inherit;}
+  .auth-btn:hover{opacity:.9;}
+  #auth-error{display:none;color:#c53030;font-size:.85rem;margin-top:12px;}
+
+  /* ===== レポート本体 ===== */
+  #report-content{display:none;}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px;}
+
+  .hero{background:linear-gradient(135deg,var(--navy),var(--blue) 55%,var(--blue2));color:#fff;padding:56px 0 48px;}
+  .hero .wrap{text-align:center;}
+  .hero .company{font-size:.95rem;letter-spacing:.18em;opacity:.85;margin-bottom:10px;}
+  .hero h1{font-size:2rem;font-weight:900;line-height:1.4;margin-bottom:12px;}
+  .hero .sub{font-size:1rem;opacity:.9;}
+
+  section{padding:40px 0;}
+  section.alt{background:#fff;}
+  h2.title{font-size:1.4rem;color:var(--navy);margin-bottom:22px;padding-bottom:10px;border-bottom:3px solid var(--blue2);display:inline-block;}
+
+  .summary-card{background:#fff;border-left:5px solid var(--blue2);border-radius:12px;box-shadow:0 4px 16px rgba(26,54,93,.08);padding:24px 26px;color:var(--gray);font-size:1.02rem;}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+  .kpi-card{background:linear-gradient(135deg,#fff,var(--sky));border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 20px rgba(26,54,93,.08);padding:26px 20px;text-align:center;}
+  .kpi-card .label{font-size:.85rem;color:var(--gray);margin-bottom:10px;}
+  .kpi-card .num{font-size:2rem;font-weight:900;color:var(--blue);line-height:1.2;}
+  .kpi-card .unit{font-size:.95rem;font-weight:700;color:var(--blue);}
+  .kpi-card .note{font-size:.78rem;color:var(--gray);margin-top:8px;}
+  .kpi-card.muted .num{color:var(--gray);}
+
+  .cat-block{background:#fff;border-radius:14px;box-shadow:0 4px 16px rgba(26,54,93,.07);padding:22px 24px;margin-bottom:18px;}
+  .cat-block h3{font-size:1.08rem;color:var(--navy);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+  .cat-block ul{list-style:none;}
+  .cat-block li{padding:9px 0;border-bottom:1px dashed var(--line);font-size:.95rem;color:var(--gray);}
+  .cat-block li:last-child{border-bottom:none;}
+  .cat-block li b{color:var(--ink);}
+  .badge{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:20px;margin-left:6px;vertical-align:middle;}
+  .b-done{background:var(--green-bg);color:var(--green);}
+  .b-prog{background:var(--sky);color:var(--blue);}
+  .b-hold{background:#fef2f2;color:#c53030;}
+  .b-na{background:#edf2f7;color:var(--gray);}
+
+  /* ===== テーブル ===== */
+  .table-wrap{overflow-x:auto;background:#fff;border-radius:14px;box-shadow:0 4px 16px rgba(26,54,93,.07);padding:8px;}
+  table.meo{width:100%;border-collapse:collapse;font-size:.9rem;min-width:640px;}
+  table.meo th,table.meo td{padding:11px 12px;text-align:center;border-bottom:1px solid var(--line);}
+  table.meo thead th{background:var(--navy);color:#fff;font-weight:700;font-size:.82rem;}
+  table.meo tbody th{text-align:left;color:var(--ink);font-weight:700;background:var(--sky);}
+  table.meo tbody tr:last-child td,table.meo tbody tr:last-child th{border-bottom:none;}
+  table.meo tfoot td,table.meo tfoot th{background:#edf2f7;font-weight:900;color:var(--navy);border-top:2px solid var(--blue2);}
+  .up{color:var(--green);font-weight:700;}
+  .down{color:#c53030;font-weight:700;}
+  .flat{color:var(--gray);}
+
+  .alert-box{background:var(--orange-bg);border:1px solid #feebc8;border-left:5px solid var(--orange);border-radius:12px;padding:18px 22px;font-size:.92rem;color:var(--gray);margin-bottom:18px;}
+  .alert-box b{color:var(--orange);}
+
+  .prog-row{margin-bottom:16px;}
+  .prog-row .pr-head{display:flex;justify-content:space-between;font-size:.92rem;margin-bottom:6px;gap:12px;}
+  .prog-row .pr-head .pct{font-weight:700;color:var(--blue);white-space:nowrap;}
+  .bar{height:12px;background:var(--line);border-radius:8px;overflow:hidden;}
+  .bar > span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--blue2));border-radius:8px;}
+  .bar.behind > span{background:linear-gradient(90deg,#dd6b20,#ed8936);}
+  .bar.na > span{background:repeating-linear-gradient(45deg,#cbd5e0,#cbd5e0 6px,#e2e8f0 6px,#e2e8f0 12px);}
+  .prog-row .pr-head .pct.na{color:var(--gray);font-weight:500;}
+  .prog-group{background:#fff;border-radius:14px;box-shadow:0 4px 16px rgba(26,54,93,.07);padding:22px 24px;margin-bottom:18px;}
+  .prog-group h3{font-size:1.05rem;color:var(--navy);margin-bottom:16px;}
+
+  .insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .insight{border-radius:14px;padding:22px 24px;}
+  .insight.success{background:var(--green-bg);border:1px solid #c6f6d5;}
+  .insight.issue{background:var(--orange-bg);border:1px solid #feebc8;}
+  .insight h3{font-size:1.05rem;margin-bottom:12px;}
+  .insight.success h3{color:var(--green);}
+  .insight.issue h3{color:var(--orange);}
+  .insight ul{list-style:none;}
+  .insight li{padding:7px 0 7px 20px;position:relative;font-size:.92rem;color:var(--gray);}
+  .insight li:before{content:"";position:absolute;left:0;top:14px;width:8px;height:8px;border-radius:50%;}
+  .insight.success li:before{background:var(--green);}
+  .insight.issue li:before{background:var(--orange);}
+
+  .road-step{display:flex;gap:16px;background:#fff;border-radius:12px;box-shadow:0 3px 12px rgba(26,54,93,.06);padding:18px 22px;margin-bottom:14px;}
+  .road-step .no{flex:0 0 38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;}
+  .road-step .txt{font-size:.96rem;color:var(--gray);padding-top:6px;}
+  .road-step .txt b{color:var(--ink);}
+
+  .footer{background:linear-gradient(135deg,var(--navy),var(--blue2));color:#fff;padding:40px 0;}
+  .footer h2{font-size:1.3rem;font-weight:900;margin-bottom:20px;text-align:center;}
+  .focus-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+  .focus-item{background:rgba(255,255,255,.12);border-radius:12px;padding:18px 14px;text-align:center;font-size:.9rem;font-weight:500;}
+  .focus-item .ic{font-size:1.6rem;display:block;margin-bottom:8px;}
+  .footer .meta{text-align:center;font-size:.85rem;opacity:.85;border-top:1px solid rgba(255,255,255,.25);padding-top:18px;}
+
+  .note-box{background:#fff;border:1px dashed var(--line);border-radius:10px;padding:14px 18px;font-size:.82rem;color:var(--gray);margin-top:18px;}
+
+  /* ===== 活動報告書 全項目テーブル ===== */
+  table.act{width:100%;border-collapse:collapse;font-size:.84rem;min-width:820px;}
+  table.act th,table.act td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;color:var(--gray);}
+  table.act thead th{background:var(--navy);color:#fff;font-weight:700;font-size:.78rem;text-align:center;}
+  table.act td.c{text-align:center;white-space:nowrap;}
+  table.act td.kgi{font-weight:700;color:var(--navy);background:var(--sky);white-space:nowrap;}
+  table.act td.n{font-weight:700;color:var(--ink);}
+  table.act tbody tr:hover td{background:#fbfdff;}
+  .st{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap;}
+  .st-prog{background:var(--sky);color:var(--blue);}
+  .st-done{background:var(--green-bg);color:var(--green);}
+  .st-stop{background:#fef2f2;color:#c53030;}
+  .st-check{background:var(--orange-bg);color:var(--orange);}
+  .cont{color:#718096;font-style:normal;}
+  .stat-line{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;}
+  .stat-line span{font-size:.85rem;font-weight:700;padding:6px 14px;border-radius:20px;background:#fff;border:1px solid var(--line);color:var(--gray);}
+
+  @media(max-width:680px){
+    .hero h1{font-size:1.5rem;}
+    .kpi-grid,.insight-grid,.focus-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 認証画面 ===== -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-lock">🔒</div>
+    <h2>株式会社CTI 活動報告</h2>
+    <p>2026年11月度サマリー<br>パスワードを入力してください</p>
+    <input type="password" id="password-input" placeholder="パスワード" autocomplete="off"
+           onkeydown="if(event.key==='Enter')checkPassword()">
+    <button class="auth-btn" onclick="checkPassword()">アクセス</button>
+    <div id="auth-error">パスワードが正しくありません</div>
+  </div>
+</div>
+
+<!-- ===== レポート本体 ===== -->
+<div id="report-content">
+
+  <div class="hero">
+    <div class="wrap">
+      <div class="company">株式会社CTI ＜No.3代行・伴走支援＞</div>
+      <h1>2026年11月度 活動報告サマリー</h1>
+      <div class="sub">採用の区切り／技術コラムの確認／製造部門の業務改善へ</div>
+    </div>
+  </div>
+
+  <!-- エグゼクティブサマリー -->
+  <section>
+    <div class="wrap">
+      <h2 class="title">📈 エグゼクティブサマリー</h2>
+      <div class="summary-card">
+        11月は、<b>採用がひとまず区切りを迎え、支援の重点を技術コラムと製造部門の業務改善へ移した月</b>です。エン転職ダイレクト経由で内定を出していた<b>営業職の方の入社が確定</b>しました（活動報告書の11月実績・11月26日のMTGで確認）。スカウト送信は11月5日で終了し、活動報告書上のエン転職ダイレクトは<b>達成度100%（予定100%）</b>です。約1年間の最終実績は累計980通・応募43件（うち再アプローチ経由22件）でした（11月4日時点の振り返り資料）。ホームページの採用情報の修正にも着手し、<b>採用募集の周知は達成80%（予定0%）</b>です。<br><br>
+        技術コラムは、<b>技術内容を中心にCTIのホームページへ掲載する方向</b>で進めることになりました（11月26日）。作成済みの3本は技術部長に確認していただいており、11月27日にいただいたご指摘をもとに、11月28日に修正版を作成しました。活動報告書ではコラムの公開を<b>2027年から</b>としています。<b>HPの修正とブラッシュアップは達成100%（予定100%、10月は80%）</b>、HP新規ページの制作は60%（予定50%）です。<br><br>
+        社内システムの拡充では、<b>社内のAX/DX推進を検討し、2027年1月にヒアリングを実施する</b>ことにしました（課題抽出と検討：達成60%、予定50%）。11月26日のMTGで製造部門の業務改善にも重点を置く方針を確認し、11月28日に社長から製造部門へご依頼を共有いただいて、<b>2027年1月21日の打ち合わせ</b>が決まりました。<br><br>
+        MEO（Googleビジネスプロフィール）の11月度は、5拠点合計で<b>閲覧ユーザー数1,938人（前月比78%、-552人）</b>と10月の大きな伸びから下がった一方、<b>反応数は428件（同118%、+66件）</b>に増えました。第二工場の反応は95件（同297%）に戻り、本社は「産業機械 千里中央駅」の3位以内率が100%（30日中30日）になりました。12月1日の診断は引き続き<b>6拠点すべて「不可」</b>です。Instagramのフォロワーは<b>410名（10月411名から-1名）</b>です。11月は、活動報告書で%のある項目がすべて予定どおりか予定を上回りました。全23項目の内訳は、進行中14／完了2／中断5／要検討2です（状況列の集計）。
+      </div>
+    </div>
+  </section>
+
+  <!-- KPIカード -->
+  <section class="alt">
+    <div class="wrap">
+      <h2 class="title">📊 主要指標（11月）</h2>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="label">営業職の採用（エン転職ダイレクト）</div>
+          <div class="num">入社確定</div>
+          <div class="note">活動報告書の11月実績／11月26日のMTGで確認</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">スカウト送信</div>
+          <div class="num">終了</div>
+          <div class="note">11月5日で送信終了／累計980通（11月4日時点）</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">再アプローチ経由の応募（累計・最終）</div>
+          <div class="num">22<span class="unit">件</span></div>
+          <div class="note">応募43件のうち／11月4日時点の振り返り資料</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">MEO 閲覧ユーザー数（5拠点合計）</div>
+          <div class="num">1,938<span class="unit">人</span></div>
+          <div class="note">前月比78%（-552人）／反応428件（同118%、+66件）</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">Instagram フォロワー</div>
+          <div class="num">410<span class="unit">名</span></div>
+          <div class="note">10月411名（-1名）／フィード・リール・ストーリー各1件</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">活動報告書の項目数</div>
+          <div class="num">23<span class="unit">項目</span></div>
+          <div class="note">進行中14／完了2／中断5／要検討2</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 主要活動ハイライト -->
+  <section>
+    <div class="wrap">
+      <h2 class="title">⭐ 主要活動ハイライト（11月）</h2>
+
+      <div class="cat-block">
+        <h3>🎯 リクルーティング（エン転職ダイレクト・採用情報）</h3>
+        <ul>
+          <li><b>活動報告書上の11月実績は達成度100%（予定100%）</b>：スカウトの終了、エン転職の総まとめ、営業職の入社確定。<span class="badge b-done">達成100%</span></li>
+          <li><b>営業職の入社が確定</b>：10月に内定を出していた方の入社が確定した（11月26日のMTGでも確認）。入社後は先輩について、鋼材の知識、板金・製缶の簡単な見積もりから学ぶ。<span class="badge b-done">入社確定</span></li>
+          <li><b>スカウト送信は11月5日で終了</b>：終了後も管理画面は6か月使え、応募者とのやりとりは続けられる。約1年間の最終実績は累計980通・応募43件・応募率4.4%、うち再アプローチ経由が22件（11月4日時点の振り返り資料）。<span class="badge b-done">運用終了</span></li>
+          <li><b>次の採用方針：採用・転職関連は「ひとまず区切り」</b>：10月度に「11月中に社長とご相談」としていた次の採用方針は、11月26日のMTGで、採用・転職関連はひとまず区切りがついたことを確認した。電気設計・機械設計を含む次の採用の人材層・開始時期・媒体は、まだ決まっていない。<span class="badge b-hold">ひとまず区切り</span></li>
+          <li><b>ホームページの採用情報を修正（採用募集の周知：達成80%、予定0%）</b>：11月20日にご担当者様からご依頼をいただき、ホームページ制作会社に更新を依頼した。12月4日に制作会社から更新完了のご連絡があり、12月5日に公開ページへの反映を確認した（新卒採用情報の非表示、キャリア採用の年間休日・福利厚生の表記変更など）。ホームページとハローワークの求人情報をそろえる必要があることも、11月26日のMTGで確認された。<span class="badge b-done">80%</span></li>
+          <li><b>新卒採用に向けて</b>：11月列は記載なし。<span class="badge b-na">記載なし</span></li>
+        </ul>
+      </div>
+
+      <div class="cat-block">
+        <h3>📍 MEO・Googleビジネスプロフィール（6拠点）</h3>
+        <ul>
+          <li><b>閲覧は10月の大きな伸びから下がった</b>：5拠点合計で1,938人（前月比78%、-552人）。本社831人（同75%）、第一工場641人（同73%）が下がり、第二工場は167人（同114%）に増えた。<span class="badge b-hold">閲覧78%</span></li>
+          <li><b>反応は増加</b>：5拠点合計で428件（同118%、+66件）。本社60件（同115%）、第三工場64件（同110%）が増えた。<span class="badge b-done">反応118%</span></li>
+          <li><b>第二工場の反応が回復</b>：95件（同297%、+63）。ルート検索が10月の32件から92件に増えた（9月は80件）。アクション率56.89%は6拠点で最高。<span class="badge b-done">反応297%</span></li>
+          <li><b>本社は「産業機械 千里中央駅」で3位以内率100%</b>：30日中30日で3位以内（10月は77.42%）。社名キーワードも30日中30日。<span class="badge b-done">3位以内100%</span></li>
+          <li><b>和歌山営業所は閲覧・反応とも減少</b>：閲覧105人（同89%）、反応41件（同82%）。「産業機械 岩出駅」で3位以内に入った日は1日（10月は2日）。<span class="badge b-hold">反応82%</span></li>
+          <li><b>GBP診断（12月1日）は6拠点すべて「不可」が継続</b>：投稿は全拠点で0件（基準は直近3か月で12件）、写真は全拠点で30枚に届かない（0〜21枚）。◯の比率は11月1日から変わらず（本社・第一工場47.62%、第三工場38.10%、和歌山・六甲33.33%、第二工場28.57%）。<span class="badge b-hold">基準未達</span></li>
+          <li><b>六甲アイランド梱包工場</b>：プロフィール未整備のため11月も全項目0件（未計測）。<span class="badge b-hold">未計測</span></li>
+          <li><b>活動報告書上のGBPの活用は達成80%（予定70%）</b>：MEO分析を継続。<span class="badge b-done">80%</span></li>
+        </ul>
+      </div>
+
+      <div class="cat-block">
+        <h3>🏷️ ブランディング・HP（技術コラム）</h3>
+        <ul>
+          <li><b>技術コラムはCTIのホームページに掲載する方向（11月26日）</b>：技術内容を中心に、設計者の理論や発想も紹介し、会社の技術力と人の魅力を伝える。検索から来た人に技術や実績を具体的に示し、問い合わせにつなげる狙い。<span class="badge b-prog">方向決定</span></li>
+          <li><b>技術部長に確認していただき、修正版を作成</b>：11月27日に技術部長からご指摘をいただき、11月28日にそのご指摘を反映した修正版（3本：電極の乾燥工程／試作から量産へ／電極塗工方式の比較）を作成した。<span class="badge b-prog">確認中</span></li>
+          <li><b>HPの修正とブラッシュアップは達成100%（予定100%、10月は80%）</b>：HPのブラッシュアップ、コラムのたたき作成→技術部長へ確認、コラムの公開は2027年から（活動報告書の報告コメント）。<span class="badge b-done">達成100%</span></li>
+          <li><b>HP新規ページの制作は達成60%（予定50%）</b>：新規ページの構想と、コラムのたたきの作成→修正→確認。<span class="badge b-done">予定超</span></li>
+          <li><b>公開の進め方は検討中</b>：公開前に記事を準備しておく本数、更新の頻度、noteにも掲載してホームページへ誘導するかは、まだ決まっていない。<span class="badge b-na">検討中</span></li>
+          <li><b>LLMO（AIO）対策は達成30%（予定20%）</b>：LLMO分析を継続。サジェスト対策は完了済みで維持のみ。<span class="badge b-done">30%</span></li>
+        </ul>
+      </div>
+
+      <div class="cat-block">
+        <h3>📱 SNS・インナーブランディング（Instagram）</h3>
+        <ul>
+          <li><b>フォロワーは410名（10月411名から-1名）</b>：1,000名の目標に対する達成度は20%のまま（11月の予定コメントは420名）。<span class="badge b-hold">-1名</span></li>
+          <li><b>投稿を継続</b>：フィード1件・リール1件・ストーリー1件を投稿し、月1投稿以上の運用を維持（達成度100%）。投稿用画像は「画像・動画の撮影」（達成100%）。<span class="badge b-done">達成100%</span></li>
+          <li><b>X（旧Twitter）・Facebook分析</b>：SNS運用の縮小方針により中断が継続（11月列も記入なし）。<span class="badge b-hold">中断</span></li>
+        </ul>
+      </div>
+
+      <div class="cat-block">
+        <h3>🎁 福利厚生</h3>
+        <ul>
+          <li><b>次期企画（リスキリング補助金の活用、研修・講習の検討）</b>：11月列も報告コメントは「完了」のまま。<span class="badge b-done">完了</span></li>
+        </ul>
+      </div>
+
+      <div class="cat-block">
+        <h3>⚙️ 社内システムの拡充・製造部門の業務改善</h3>
+        <ul>
+          <li><b>課題抽出と検討は達成60%（予定50%、10月は50%）</b>：AIツールの利用検討に加え、社内のAX/DX推進を検討し、2027年1月にヒアリングを実施する（活動報告書の報告コメント）。<span class="badge b-done">予定超</span></li>
+          <li><b>製造部門の業務改善に重点を置く方針（11月26日）</b>：採用が一段落したため、コラムに加えて製造部門の業務改善にも取り組む。見積もりから受注後の実行予算作成までの流れと、その節目ごとの日常業務を、第三者の目で現場で確認することを検討する。AIの導入を前提にせず、今のやり方で変えるべきところがあるかを見る。<span class="badge b-prog">検討開始</span></li>
+          <li><b>製造部門との打ち合わせが2027年1月21日に決定（11月28日）</b>：社長から製造部門へご依頼を共有いただき、日程が決まった。製造部門からは、取り組みたい事項として、AIによる業務効率化、問題対策の実施状況などの情報の自動収集とリスト化、Excel資料のデータベース化と活用が示されている。<span class="badge b-done">日程決定</span></li>
+          <li><b>AIやシステムは「たたき台」までを支援する構想</b>：見積もり作業の前半をシステムやAIで進め、最後は人が確認して責任を持つ形や、紙の請求書をExcelへ転記する作業の自動化が、案として話された。いきなり完成品を求めず、関係者が確認・修正する場（実行予算会議など）は残す。<span class="badge b-na">構想段階</span></li>
+          <li><b>内容の変更（写真の撮り直し・構成の再構築）</b>：11月も修正なしで達成0%（予定0%）。5月から7か月連続で修正がない。<span class="badge b-hold">要判断</span></li>
+          <li><b>YouTube・会社紹介動画</b>：チャンネル活用は要検討（予定0%・達成0%）。<span class="badge b-hold">要検討</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- エン転職ダイレクト 効果データ -->
+  <section class="alt">
+    <div class="wrap">
+      <h2 class="title">📨 エン転職ダイレクト 求人別効果（全期間累計・最終実績／再掲）</h2>
+      <div class="table-wrap">
+        <table class="meo">
+          <thead>
+            <tr><th>求人</th><th>配信数</th><th>開封数</th><th>閲覧数</th><th>気になる数</th><th>応募数</th><th>応募率（他社平均）</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>提案営業</th><td>783</td><td>620</td><td>216</td><td>72</td><td>35</td><td class="up">4.5%（1.8%）</td></tr>
+            <tr><th>購買担当</th><td>87</td><td>74</td><td>41</td><td>16</td><td>7</td><td class="up">8.0%（2.0%）</td></tr>
+            <tr><th>機械設計</th><td>55</td><td>38</td><td>16</td><td>7</td><td>1</td><td class="down">1.8%（2.0%）</td></tr>
+            <tr><th>電気設計</th><td>55</td><td>32</td><td>6</td><td>2</td><td>0</td><td class="down">0%（2.0%）</td></tr>
+          </tbody>
+          <tfoot>
+            <tr><th>サービス全体</th><td>980</td><td>764</td><td>279</td><td>97</td><td>43</td><td class="flat">4.4%</td></tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="note-box">
+        ※ エン転職ダイレクト「2026年11月4日 振り返り資料」の値で、10月度レポートと同じ表の再掲です。スカウト送信は11月5日で終了しました。11月5日の送信分を含む最終の集計は受け取っていません。カッコ内は同一職種カテゴリーの他社平均です。
+      </div>
+    </div>
+  </section>
+
+  <!-- MEO拠点別データ -->
+  <section>
+    <div class="wrap">
+      <h2 class="title">📍 MEO拠点別データ（2026年11月）</h2>
+      <div class="table-wrap">
+        <table class="meo">
+          <thead>
+            <tr><th>拠点</th><th>エリア</th><th>閲覧ユーザー数</th><th>前月比</th><th>反応数</th><th>前月比</th><th>アクション率</th><th>GBP診断 ◯比率</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>本社</th><td>大阪府</td><td>831</td><td class="down">75%（-279）</td><td>60</td><td class="up">115%（+8）</td><td>7.22%</td><td>47.62%</td></tr>
+            <tr><th>第一工場</th><td>京都府</td><td>641</td><td class="down">73%（-238）</td><td>168</td><td class="flat">99%（-2）</td><td>26.21%</td><td>47.62%</td></tr>
+            <tr><th>第二工場</th><td>京都府</td><td>167</td><td class="up">114%（+21）</td><td>95</td><td class="up">297%（+63）</td><td>56.89%</td><td>28.57%</td></tr>
+            <tr><th>第三工場</th><td>京都府</td><td>194</td><td class="down">82%（-43）</td><td>64</td><td class="up">110%（+6）</td><td>32.99%</td><td>38.10%</td></tr>
+            <tr><th>和歌山営業所</th><td>和歌山県</td><td>105</td><td class="down">89%（-13）</td><td>41</td><td class="down">82%（-9）</td><td>39.05%</td><td>33.33%</td></tr>
+            <tr><th>六甲アイランド梱包工場</th><td>兵庫県</td><td>0</td><td class="flat">未計測</td><td>0</td><td class="flat">未計測</td><td class="flat">—</td><td>33.33%</td></tr>
+          </tbody>
+          <tfoot>
+            <tr><th>合計（計測5拠点）</th><td>—</td><td>1,938</td><td class="down">78%（-552）</td><td>428</td><td class="up">118%（+66）</td><td class="flat">—</td><td class="flat">全拠点「不可」</td></tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="note-box">
+        ※ 閲覧ユーザー数＝Google検索＋Googleマップでの閲覧ユーザー数。反応数＝電話をかける＋ルート検索＋ウェブサイトへのアクセスの合計。アクション率＝反応数÷閲覧ユーザー数。GBP診断は2026年12月1日時点の「AI運用アシスタント」の診断（◯の比率）。数値はインターロック提供「2026年11月度 MEO月次レポート」（対象期間2026/11/1〜11/30、作成日2026/12/5）に基づきます。前月比は同レポートに記載された10月値を基準にしています（10月度レポートの値と同じ）。六甲アイランド梱包工場はプロフィール未整備のためデータ計測なし（合計から除外）。合計行は5拠点の値を足したものです。
+      </div>
+    </div>
+  </section>
+
+  <!-- KPI進捗状況 -->
+  <section class="alt">
+    <div class="wrap">
+      <h2 class="title">📊 KPI進捗状況（活動報告書 11月）</h2>
+      <div class="note-box" style="margin-top:0;margin-bottom:18px">%は活動報告書スプレッドシートの11月「達成度」で、カッコ内は同シートの「予定」%です。11月は、%のある項目がすべて予定どおりか予定を上回りました（GBPの活用・LLMO・HP新規ページの制作・採用募集の周知・課題抽出と検討は予定超）。</div>
+
+      <div class="prog-group">
+        <h3>インナーブランディング</h3>
+        <div class="prog-row"><div class="pr-head"><span>投稿用画像撮影（予定100%）</span><span class="pct">100%</span></div><div class="bar"><span style="width:100%"></span></div></div>
+        <div class="prog-row"><div class="pr-head"><span>ストーリー・リール動画の活用（予定100%）</span><span class="pct">100%</span></div><div class="bar"><span style="width:100%"></span></div></div>
+        <div class="prog-row"><div class="pr-head"><span>SNSやサイトの活用（予定100%）</span><span class="pct">100%</span></div><div class="bar"><span style="width:100%"></span></div></div>
+        <div class="prog-row"><div class="pr-head"><span>HPの修正とブラッシュアップ（予定100%）</span><span class="pct">100%</span></div><div class="bar"><span style="width:100%"></span></div></div>
+        <div class="prog-row"><div class="pr-head"><span>新しい福利厚生情報（11月も「完了」）</span><span class="pct">完了</span></div><div class="bar"><span style="width:100%"></span></div></div>
+        <div class="prog-row"><div class="pr-head"><span>GBPの活用（予定70%）</span><span class="pct">80%</span></div><div class="bar"><span style="width:80%"></span></div></div>
+        <div class="prog-row"><div class="pr-head"><span>1,000フォロワーの獲得（410名）（予定20%）</span><span class="pct">20%</span></div><div class="bar"><span style="width:20%"></span></div></div>
+      </div>
+
+      <div class="prog-group">
+        <h3>ブランディング</h3>
+        <div class="prog-row"><div class="pr-head"><span>サジェスト対策（5月完了・維持）</span><span class="pct">完了</span></div><div class="bar"><span style="width:100%"></span></div></div>
+        <div class="prog-row"><div class="pr-head"><span>LLMO（AIO）対策（予定20%）</span><span class="pct">30%</span></div><div class="bar"><span style="width:30%"></span></div></div>
+        <div class="prog-row"><div class="pr-head"><span>HP新規ページの制作（予定50%）</span><span class="pct">60%</span></div><div class="bar"><span style="width:60%"></span></div></div>
+        <div class="prog-row"><div class="pr-head"><span>YouTubeチャンネルの活用（要検討）（予定0%）</span><span class="pct">0%</span></div><div class="bar"><span style="width:0%"></span></div></div>
+      </div>
+
+      <div class="prog-group">
+        <h3>リクルーティング</h3>
+        <div class="prog-row"><div class="pr-head"><span>エン転職ダイレクト（スカウト終了・営業職の入社確定）（予定100%）</span><span class="pct">100%</span></div><div class="bar"><span style="width:100%"></span></div></div>
+        <div class="prog-row"><div class="pr-head"><span>エン転職広告（工場内勤務）</span><span class="pct">完了</span></div><div class="bar"><span style="width:100%"></span></div></div>
+        <div class="prog-row"><div class="pr-head"><span>採用募集の周知・HPの採用情報修正（予定0%）</span><span class="pct">80%</span></div><div class="bar"><span style="width:80%"></span></div></div>
+      </div>
+
+      <div class="prog-group">
+        <h3>社内システムの拡充</h3>
+        <div class="prog-row"><div class="pr-head"><span>課題抽出と検討・AX/DX推進の検討（予定50%）</span><span class="pct">60%</span></div><div class="bar"><span style="width:60%"></span></div></div>
+        <div class="prog-row"><div class="pr-head"><span>内容の変更・写真の撮り直し／構成再構築（5月から修正なし）（予定0%）</span><span class="pct">0%</span></div><div class="bar"><span style="width:0%"></span></div></div>
+      </div>
+
+      <div class="prog-group">
+        <h3>MEO・Googleビジネスプロフィール（外部レポート由来）</h3>
+        <div class="prog-row"><div class="pr-head"><span>6拠点のGBP運用・月次レポーティング</span><span class="pct na">11月度レポート受領済み</span></div><div class="bar na"><span style="width:0%"></span></div></div>
+        <div class="prog-row"><div class="pr-head"><span>閲覧ユーザー数の獲得（5拠点合計1,938人）</span><span class="pct na">前月比78%</span></div><div class="bar na"><span style="width:0%"></span></div></div>
+        <div class="prog-row"><div class="pr-head"><span>GBP診断（12/1）：投稿・写真・クチコミ件数の改善</span><span class="pct na">6拠点とも「不可」</span></div><div class="bar na"><span style="width:0%"></span></div></div>
+        <div class="prog-row"><div class="pr-head"><span>六甲アイランド梱包工場のプロフィール整備</span><span class="pct na">未整備・11月も0件</span></div><div class="bar na"><span style="width:0%"></span></div></div>
+      </div>
+
+      <div class="note-box">
+        ※ 「インナーブランディング」「ブランディング」「リクルーティング」「社内システムの拡充」の各%は、活動報告書スプレッドシート（活動報告2版・2026年シート）の<b>11月「達成度」</b>をそのまま記載しています（2026年12月11日取得）。シートの「状況」が完了の行、および報告コメントが「完了」の行は、%ではなく「完了」と表示しています。MEOの4項目のみ、インターロック提供の「2026年11月度 MEO月次レポート」に基づく進捗の目安です。
+      </div>
+    </div>
+  </section>
+
+  <!-- 活動報告書 全項目 -->
+  <section>
+    <div class="wrap">
+      <h2 class="title">📋 活動報告書 全項目一覧（2026年11月）</h2>
+      <div class="stat-line">
+        <span>全23項目</span><span>進行中 14</span><span>完了 2</span><span>中断 5</span><span>要検討 2</span>
+      </div>
+      <div class="table-wrap">
+        <table class="act">
+          <thead>
+            <tr>
+              <th>KGI</th><th>KPI</th><th>内容</th><th>状況</th><th>11月 予定</th><th>11月 達成度</th><th>報告コメント</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="kgi">インナーブランディング</td><td>インスタグラム運用</td><td class="n">投稿用画像撮影</td><td class="c"><span class="st st-prog">進行中</span></td><td class="c">100%</td><td class="c">100%</td><td>画像・動画の撮影</td></tr>
+            <tr><td class="kgi">インナーブランディング</td><td>インスタグラム運用</td><td class="n">1,000フォロワーの獲得</td><td class="c"><span class="st st-prog">進行中</span></td><td class="c">20%</td><td class="c">20%</td><td>410フォロワー</td></tr>
+            <tr><td class="kgi">インナーブランディング</td><td>インスタグラム運用</td><td class="n">ストーリー・リール動画の活用</td><td class="c"><span class="st st-prog">進行中</span></td><td class="c">100%</td><td class="c">100%</td><td>フィード1件、リール1件、ストーリー1件</td></tr>
+            <tr><td class="kgi">インナーブランディング</td><td>インスタグラム運用</td><td class="n">Facebookから分析情報取得</td><td class="c"><span class="st st-stop">中断</span></td><td class="c">—</td><td class="c">—</td><td>—</td></tr>
+            <tr><td class="kgi">インナーブランディング</td><td>インスタグラム運用</td><td class="n">その他SNSのアカウント連携</td><td class="c"><span class="st st-stop">中断</span></td><td class="c">—</td><td class="c">—</td><td>—</td></tr>
+            <tr><td class="kgi">インナーブランディング</td><td>X（旧Twitter）運用</td><td class="n">インスタグラムとの連携</td><td class="c"><span class="st st-stop">中断</span></td><td class="c">—</td><td class="c">—</td><td>—</td></tr>
+            <tr><td class="kgi">インナーブランディング</td><td>X（旧Twitter）運用</td><td class="n">フォロワーを増やす（100フォロワー）</td><td class="c"><span class="st st-stop">中断</span></td><td class="c">—</td><td class="c">—</td><td>—</td></tr>
+            <tr><td class="kgi">インナーブランディング</td><td>ホームページの再考</td><td class="n">HPの修正とブラッシュアップ</td><td class="c"><span class="st st-prog">進行中</span></td><td class="c">100%</td><td class="c">100%</td><td>CTIHPブラッシュアップ／コラムのたたき作成→技術部長へ確認／コラム公開は2027年から</td></tr>
+            <tr><td class="kgi">インナーブランディング</td><td>ホームページの再考</td><td class="n">GBPの活用</td><td class="c"><span class="st st-prog">進行中</span></td><td class="c">70%</td><td class="c">80%</td><td>MEO分析</td></tr>
+            <tr><td class="kgi">インナーブランディング</td><td>ホームページの再考</td><td class="n">SNSやサイトの活用</td><td class="c"><span class="st st-prog">進行中</span></td><td class="c">100%</td><td class="c">100%</td><td>インスタグラム月に1投稿以上</td></tr>
+            <tr><td class="kgi">インナーブランディング</td><td>福利厚生</td><td class="n">【次期企画】新しい福利厚生情報</td><td class="c"><span class="st st-prog">進行中</span></td><td class="c">完了</td><td class="c">—</td><td>完了</td></tr>
+            <tr><td class="kgi">ブランディング</td><td>サジェスト対策</td><td class="n">サジェスト対策の展開</td><td class="c"><span class="st st-done">完了</span></td><td class="c">完了</td><td class="c">—</td><td>完了</td></tr>
+            <tr><td class="kgi">ブランディング</td><td>LLMO</td><td class="n">LLMO（AIO）対策</td><td class="c"><span class="st st-prog">進行中</span></td><td class="c">20%</td><td class="c">30%</td><td>LLMO分析</td></tr>
+            <tr><td class="kgi">ブランディング</td><td>HP戦略の見直し</td><td class="n">HP新規ページの制作</td><td class="c"><span class="st st-prog">進行中</span></td><td class="c">50%</td><td class="c">60%</td><td>新規ページの構想／コラムのたたきを作成→修正→確認</td></tr>
+            <tr><td class="kgi">ブランディング</td><td>会社紹介動画</td><td class="n">YouTubeチャンネルの活用</td><td class="c"><span class="st st-check">要検討</span></td><td class="c">0%</td><td class="c">0%</td><td>—</td></tr>
+            <tr><td class="kgi">ブランディング</td><td>会社紹介動画</td><td class="n">SNS運用の見直し</td><td class="c"><span class="st st-stop">中断</span></td><td class="c">—</td><td class="c">—</td><td>—</td></tr>
+            <tr><td class="kgi">ブランディング</td><td>会社紹介動画</td><td class="n">社員研修旅行の動画を活用（一部公開）</td><td class="c"><span class="st st-check">要検討</span></td><td class="c">—</td><td class="c">—</td><td>—</td></tr>
+            <tr><td class="kgi">リクルーティング</td><td>採用情報</td><td class="n">採用募集の周知（HPの活用）</td><td class="c"><span class="st st-prog">進行中</span></td><td class="c">0%</td><td class="c">80%</td><td>CTIHPの採用情報修正</td></tr>
+            <tr><td class="kgi">リクルーティング</td><td>新卒採用</td><td class="n">新卒採用に向けて（ハローワーク活用）</td><td class="c"><span class="st st-prog">進行中</span></td><td class="c">—</td><td class="c">—</td><td>—</td></tr>
+            <tr><td class="kgi">リクルーティング</td><td>中途採用（営業／機械設計／電気設計）</td><td class="n">エン転職ダイレクト</td><td class="c"><span class="st st-prog">進行中</span></td><td class="c">100%</td><td class="c">100%</td><td>スカウトの終了／エン転職総まとめ／営業職の入社確定</td></tr>
+            <tr><td class="kgi">リクルーティング</td><td>中途採用（工場内勤務）</td><td class="n">エン転職広告</td><td class="c"><span class="st st-done">完了</span></td><td class="c">完了</td><td class="c">—</td><td>完了</td></tr>
+            <tr><td class="kgi">社内システムの拡充</td><td>新たな展開</td><td class="n">課題抽出と検討（AIツール・SaaS）</td><td class="c"><span class="st st-prog">進行中</span></td><td class="c">50%</td><td class="c">60%</td><td>AIツールの利用検討／社内のAX/DX推進を検討→2027年1月にヒアリング実施</td></tr>
+            <tr><td class="kgi">社内システムの拡充</td><td>新たな展開</td><td class="n">内容の変更（写真の撮り直し・構成の再構築）</td><td class="c"><span class="st st-prog">進行中</span></td><td class="c">0%</td><td class="c">0%</td><td>修正なし</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note-box">
+        ※ 活動報告書スプレッドシート「活動報告2版」2026年シートの全23行を、11月列（予定／達成度／報告コメント）とあわせて掲載しています（2026年12月11日取得）。「—」は当該月に入力のない項目です。「11月 予定」列は、シートの「予定」%が空欄で予定コメントが「完了」となっている行を「完了」と表示しています。KGI・KPI・行名は、前月レポートと同じ表記です。報告コメントのうち候補者の氏名は「営業職」に、技術部長の氏名は「技術部長」に置き換えています。
+      </div>
+    </div>
+  </section>
+
+  <!-- 戦略的インサイト -->
+  <section class="alt">
+    <div class="wrap">
+      <h2 class="title">💡 戦略的インサイト</h2>
+      <div class="insight-grid">
+        <div class="insight success">
+          <h3>✅ 成功要因</h3>
+          <ul>
+            <li>約1年間のスカウト運用（累計980通・応募43件）が、営業職の入社確定につながった。</li>
+            <li>技術コラムが、9月のテーマ案 → 10月の原稿3本と確認用サイト → 11月の技術部長によるご確認と修正、と一段ずつ前に進んだ。ホームページに掲載する方向も決まり、HPの修正とブラッシュアップは予定どおり100%になった。</li>
+            <li>採用が一段落したタイミングで、次の重点（技術コラム＋製造部門の業務改善）を社長と共有できた。社内のAX/DX推進は、2027年1月21日の製造部門との打ち合わせという具体的な次の一歩が決まった。</li>
+            <li>MEOは閲覧が下がった一方で反応が118%に増え、第二工場の反応が95件に戻った。本社は「産業機械 千里中央駅」で30日すべて3位以内に入った。</li>
+            <li>ホームページの採用情報を修正し、新卒採用情報の非表示などが公開ページに反映された（12月5日に確認）。</li>
+          </ul>
+        </div>
+        <div class="insight issue">
+          <h3>⚠️ 課題と対策</h3>
+          <ul>
+            <li><b>技術職（電気設計・機械設計）の次の採用は未定</b>：採用・転職関連はひとまず区切りとした。スカウトでは技術職の応募が少なかった（電気設計0件、機械設計1件）。</li>
+            <li><b>MEOの閲覧が前月比78%に下がり、GBP診断は全拠点「不可」が継続</b>：投稿は全拠点0件、写真は全拠点で基準の30枚に届いていない。和歌山営業所は閲覧・反応とも下がった。投稿・写真・クチコミの運用は、まだ始められていない。</li>
+            <li><b>コラムの「掲載してよい範囲」と進め方が未確定</b>：確認者・掲載可否の判断者、公開前に準備する本数、更新の頻度、noteとの役割分担を決める。顧客名や機密に触れる内容は載せない。</li>
+            <li><b>ホームページ更新の担当・手順が決まっていない</b>：採用情報の修正やハローワーク掲載との整合を含め、誰がどの手順で直すかを決める。</li>
+            <li><b>1月21日の打ち合わせで見る範囲・データの扱いが未定</b>：日程は決まった。見積もりから実行予算作成までのどこまでを見るか、実績データを見てよい範囲を事前にすり合わせる。</li>
+            <li><b>Instagramのフォロワーが410名に減った</b>：10月から-1名で、11月に予定した420名に届いていない。</li>
+            <li><b>活動報告書の項目の整理</b>：中断中の5行、要検討の2行、「内容の変更」（5〜11月は修正なし）、スカウト送信が終わったエン転職ダイレクトの行の扱いを決める（10月からの持ち越し）。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12月以降ロードマップ -->
+  <section>
+    <div class="wrap">
+      <h2 class="title">🗺️ 12月以降の戦略ロードマップ</h2>
+      <div class="road-step"><div class="no">1</div><div class="txt"><b>技術コラムの確認を進める</b>：12月2日に技術部長から赤字でのご確認をいただいた。修正版でのご確認を経て、掲載してよい範囲を確定し、2027年からの公開に向けて準備する。完成の時期は部長のご都合に合わせて調整する。</div></div>
+      <div class="road-step"><div class="no">2</div><div class="txt"><b>社内のAX/DX推進：1月21日の製造部門との打ち合わせの準備</b>：製造部門から示された取り組みたい事項（AIによる業務効率化、情報の自動収集とリスト化、Excel資料のデータベース化と活用）を中心にお話を伺う。見る範囲（見積もりから実行予算作成まで。工程・調達・実績の振り返りまで広げるか）と、実績データを見てよい範囲を事前にすり合わせる。</div></div>
+      <div class="road-step"><div class="no">3</div><div class="txt"><b>営業職の方の受け入れ</b>：入社後は先輩について、鋼材の知識や板金・製缶の簡単な見積もりから学ぶ。</div></div>
+      <div class="road-step"><div class="no">4</div><div class="txt"><b>採用情報の整備</b>：ホームページとハローワークの求人情報をそろえ、ホームページの細かな修正の担当と手順を決める。</div></div>
+      <div class="road-step"><div class="no">5</div><div class="txt"><b>MEOのコンテンツ運用に着手する</b>：GBP診断で全拠点「不可」の投稿（週1以上）・写真（ロゴ／カバー＋カテゴリ別で30枚以上）・クチコミの運用を始める。閲覧・反応とも下がった和歌山営業所の状況確認と、六甲アイランド梱包工場のプロフィール整備もあわせて進める。</div></div>
+      <div class="road-step"><div class="no">6</div><div class="txt"><b>活動報告書の項目の棚卸し</b>：中断・要検討の行、「内容の変更」、エン転職ダイレクトの行、新卒採用情報を非表示にした「新卒採用に向けて」の行について、続けるか取りやめるかを社長MTGで決める。製造部門の業務改善を項目として加えるかもあわせて決める。</div></div>
+    </div>
+  </section>
+
+  <!-- フッター -->
+  <div class="footer">
+    <div class="wrap">
+      <h2>🚀 12月の重点項目</h2>
+      <div class="focus-grid">
+        <div class="focus-item"><span class="ic">✍️</span>技術コラムの確認と掲載範囲の確定</div>
+        <div class="focus-item"><span class="ic">🏭</span>1月21日の製造部門打ち合わせの準備</div>
+        <div class="focus-item"><span class="ic">🤝</span>営業職の方の受け入れ</div>
+        <div class="focus-item"><span class="ic">📍</span>MEOのコンテンツ運用に着手</div>
+      </div>
+      <div class="meta">
+        株式会社CTI 月次活動報告／作成：three.T合同会社<br>
+        エン転職ダイレクトのスカウト送信は2026年11月5日で終了（管理画面は終了後6か月利用可）
+      </div>
+      <div class="note-box">
+        ※ 本レポートは、①活動報告書スプレッドシート「活動報告2版」2026年シート（全23項目・11月列／2026年12月11日取得）、②2026年11月26日の社長MTG議事録（AI議事録）、③エン転職ダイレクト「2026年11月4日 振り返り資料」（再掲）、④技術コラムの修正版原稿（11月28日）と技術部長からのご指摘（11月27日・12月2日）、⑤ホームページ制作会社からの更新完了のご連絡（12月4日）と公開ページの確認（12月5日）、⑥製造部門との打ち合わせ日程のご連絡（11月28日）、⑦インターロック提供「2026年11月度 MEO月次レポート」（6拠点、対象期間2026/11/1〜11/30、作成日2026/12/5）に基づいて作成しています。確認できていない数値は推測で補っていません。</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const HASH = "de316a61762d29ec56af4045b8ad6710c4191e05aac655b0dd7560927931635c";
+  async function sha256(str){
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+  }
+  async function checkPassword(){
+    const input = document.getElementById("password-input").value;
+    const hash = await sha256(input);
+    if(hash === HASH){
+      document.getElementById("auth-screen").style.display = "none";
+      document.getElementById("report-content").style.display = "block";
+      sessionStorage.setItem("cti_auth_2026_11","1");
+    } else {
+      document.getElementById("auth-error").style.display = "block";
+      document.getElementById("password-input").value = "";
+      document.getElementById("password-input").focus();
+    }
+  }
+  if(sessionStorage.getItem("cti_auth_2026_11")==="1"){
+    document.getElementById("auth-screen").style.display = "none";
+    document.getElementById("report-content").style.display = "block";
+  }
+</script>
+</body>
+</html>
